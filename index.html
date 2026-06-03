@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Anime Character Picker ⚔️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --orange: #ff6b00;
+      --yellow: #ffd600;
+      --pink: #ff3d9a;
+      --blue: #00b4ff;
+      --dark: #0d0d1a;
+      --card: #1a1a2e;
+      --card2: #16213e;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--dark);
+      font-family: 'Nunito', sans-serif;
+      color: white;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* animated star background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,0.4) 0%, transparent 100%),
+        radial-gradient(1px 1px at 50% 10%, rgba(255,255,255,0.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 70% 80%, rgba(255,255,255,0.3) 0%, transparent 100%),
+        radial-gradient(1px 1px at 90% 40%, rgba(255,255,255,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 20% 90%, rgba(255,255,255,0.4) 0%, transparent 100%),
+        radial-gradient(1px 1px at 80% 15%, rgba(255,255,255,0.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 45% 50%, rgba(255,255,255,0.3) 0%, transparent 100%),
+        radial-gradient(1px 1px at 60% 35%, rgba(255,255,255,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 15% 55%, rgba(255,255,255,0.4) 0%, transparent 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      animation: fadeDown 0.6s ease;
+    }
+
+    header h1 {
+      font-family: 'Bangers', cursive;
+      font-size: 3.5rem;
+      letter-spacing: 3px;
+      background: linear-gradient(90deg, var(--orange), var(--yellow), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.1;
+      text-shadow: none;
+    }
+
+    header p {
+      color: rgba(255,255,255,0.5);
+      font-size: 1rem;
+      margin-top: 0.4rem;
+    }
+
+    /* tabs */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 1.5rem;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 6px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      background: transparent;
+      color: rgba(255,255,255,0.4);
+      transition: all 0.25s;
+    }
+
+    .tab.active {
+      background: linear-gradient(135deg, var(--orange), var(--pink));
+      color: white;
+      box-shadow: 0 4px 15px rgba(255,107,0,0.4);
+    }
+
+    /* pick button */
+    .pick-btn {
+      width: 100%;
+      padding: 1.1rem;
+      border: none;
+      border-radius: 16px;
+      font-family: 'Bangers', cursive;
+      font-size: 1.8rem;
+      letter-spacing: 2px;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--orange), var(--yellow));
+      color: var(--dark);
+      margin-bottom: 1.5rem;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 6px 20px rgba(255,107,0,0.4);
+    }
+
+    .pick-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(255,107,0,0.5); }
+    .pick-btn:active { transform: scale(0.97); }
+
+    /* result card */
+    .result-card {
+      background: linear-gradient(135deg, var(--card), var(--card2));
+      border: 2px solid rgba(255,107,0,0.3);
+      border-radius: 20px;
+      padding: 2rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .result-label {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.4);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 0.5rem;
+    }
+
+    .result-name {
+      font-family: 'Bangers', cursive;
+      font-size: 3rem;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, var(--blue), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .result-placeholder {
+      font-size: 1rem;
+      color: rgba(255,255,255,0.25);
+    }
+
+    /* add section */
+    .add-section {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .add-section h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--yellow);
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .add-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .add-row input {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      border: 2px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.07);
+      color: white;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    .add-row input:focus { border-color: var(--orange); }
+    .add-row input::placeholder { color: rgba(255,255,255,0.3); }
+
+    .add-row button {
+      padding: 0.75rem 1.2rem;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--pink), var(--orange));
+      color: white;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    .add-row button:hover { transform: scale(1.05); }
+    .add-row button:active { transform: scale(0.97); }
+
+    /* list */
+    .list-section {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 1.5rem;
+    }
+
+    .list-section h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--blue);
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .character-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .character-tag {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 100px;
+      padding: 6px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: popIn 0.3s ease;
+    }
+
+    .character-tag button {
+      background: none;
+      border: none;
+      color: rgba(255,255,255,0.35);
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+      padding: 0;
+      transition: color 0.2s;
+    }
+
+    .character-tag button:hover { color: var(--pink); }
+
+    .empty-msg {
+      color: rgba(255,255,255,0.3);
+      font-size: 0.95rem;
+      text-align: center;
+      padding: 1rem 0;
+    }
+
+    /* confetti burst on pick */
+    .burst {
+      position: fixed;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.5); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes fly {
+      0% { transform: translate(0,0) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) rotate(720deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header>
+    <h1>⚔️ ANIME PICKER ⚔️</h1>
+    <p>Who will be chosen today?</p>
+  </header>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('anime')">🐉 Anime Characters</button>
+    <button class="tab" onclick="switchTab('sports')">⚽ Sports Teams</button>
+  </div>
+
+  <!-- Pick Button -->
+  <button class="pick-btn" onclick="pickRandom()">🎲 PICK RANDOM!</button>
+
+  <!-- Result -->
+  <div class="result-card" id="result-card">
+    <div class="result-placeholder">Hit the button to pick! ✨</div>
+  </div>
+
+  <!-- Add new -->
+  <div class="add-section">
+    <h3 id="add-title">➕ Add Anime Character</h3>
+    <div class="add-row">
+      <input type="text" id="new-item" placeholder="Type a name..." />
+      <button onclick="addItem()">Add!</button>
+    </div>
+  </div>
+
+  <!-- List -->
+  <div class="list-section">
+    <h3 id="list-title">📋 Your Anime Characters</h3>
+    <div class="character-list" id="character-list"></div>
+  </div>
+
+</div>
+
+<script>
+  const data = {
+    anime: ["Naruto", "Goku", "Luffy", "Tanjiro", "Levi Ackerman", "Izuku Midoriya", "Eren Yeager", "Sailor Moon"],
+    sports: ["Barcelona", "Real Madrid", "Manchester United", "LA Lakers", "Golden State Warriors", "Brazil National Team"]
+  };
+
+  let currentTab = 'anime';
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab').forEach((t, i) => {
+      t.classList.toggle('active', (i === 0 && tab === 'anime') || (i === 1 && tab === 'sports'));
+    });
+    document.getElementById('add-title').textContent = tab === 'anime' ? '➕ Add Anime Character' : '➕ Add Sports Team';
+    document.getElementById('list-title').textContent = tab === 'anime' ? '📋 Your Anime Characters' : '📋 Your Sports Teams';
+    document.getElementById('new-item').placeholder = tab === 'anime' ? 'e.g. Zoro, Gojo, Nezuko...' : 'e.g. Liverpool, Chicago Bulls...';
+    renderList();
+    // reset result
+    document.getElementById('result-card').innerHTML = '<div class="result-placeholder">Hit the button to pick! ✨</div>';
+  }
+
+  function pickRandom() {
+    const list = data[currentTab];
+    if (list.length === 0) {
+      document.getElementById('result-card').innerHTML = '<div class="result-placeholder">Your list is empty! Add some names first 😅</div>';
+      return;
+    }
+    const pick = list[Math.floor(Math.random() * list.length)];
+    const label = currentTab === 'anime' ? '🎌 Today\'s anime character is' : '⚽ Today\'s sports team is';
+    document.getElementById('result-card').innerHTML = `
+      <div class="result-label">${label}</div>
+      <div class="result-name">${pick}</div>
+    `;
+    launchConfetti();
+  }
+
+  function addItem() {
+    const input = document.getElementById('new-item');
+    const val = input.value.trim();
+    if (!val) return;
+    data[currentTab].push(val);
+    input.value = '';
+    renderList();
+  }
+
+  document.getElementById('new-item').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addItem();
+  });
+
+  function removeItem(index) {
+    data[currentTab].splice(index, 1);
+    renderList();
+  }
+
+  function renderList() {
+    const list = data[currentTab];
+    const container = document.getElementById('character-list');
+    if (list.length === 0) {
+      container.innerHTML = '<div class="empty-msg">No items yet! Add some above 👆</div>';
+      return;
+    }
+    container.innerHTML = list.map((item, i) =>
+      `<div class="character-tag">${item}<button onclick="removeItem(${i})" title="Remove">✕</button></div>`
+    ).join('');
+  }
+
+  function launchConfetti() {
+    const colors = ['#ff6b00','#ffd600','#ff3d9a','#00b4ff','#7fff00'];
+    for (let i = 0; i < 20; i++) {
+      const el = document.createElement('div');
+      el.className = 'burst';
+      const size = Math.random() * 12 + 6;
+      const x = Math.random() * window.innerWidth;
+      const y = Math.random() * window.innerHeight * 0.5;
+      const dx = (Math.random() - 0.5) * 300 + 'px';
+      const dy = (Math.random() * -300 - 100) + 'px';
+      el.style.cssText = `left:${x}px;top:${y}px;width:${size}px;height:${size}px;
+        background:${colors[Math.floor(Math.random()*colors.length)]};
+        border-radius:${Math.random()>0.5?'50%':'3px'};
+        --dx:${dx};--dy:${dy};
+        animation:fly 1s ease-out forwards;`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1000);
+    }
+  }
+
+  renderList();
+</script>
+</body>
+</html>
